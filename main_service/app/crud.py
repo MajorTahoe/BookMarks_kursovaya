@@ -26,10 +26,7 @@ def get_bookmarks(search=None, tag=None, sort="desc"):
         }
 
     if tag:
-        query["tags"] = {
-            "$regex": tag,
-            "$options": "i"
-        }
+        query["tags"] = tag
 
     if sort == "asc":
         sort_order = 1

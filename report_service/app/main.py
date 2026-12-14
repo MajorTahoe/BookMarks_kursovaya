@@ -49,7 +49,7 @@ def get_tag_report():
     tag_counts = Counter()
 
     for bookmark in bookmarks:
-        tag_counts.update(bookmark["tags"])
+        tag_counts.update(set(bookmark["tags"]))
 
     return dict(sorted(
         tag_counts.items(),

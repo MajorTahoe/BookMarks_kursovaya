@@ -8,7 +8,7 @@ MONGO_URL = os.getenv(
 )
 
 # Создаём клиент для подключения к MongoDB
-client = MongoClient(MONGO_URL)
+client = MongoClient(MONGO_URL, tz_aware=True)
 
 # Выбираем базу данных
 database = client["bookmark_db"]
