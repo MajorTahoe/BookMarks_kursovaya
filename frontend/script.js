@@ -334,6 +334,37 @@ async function deleteBookmark(bookmarkId) {
 }
 
 
+function getErrorMessage(error) {
+    if (error.detail) {
+        if (Array.isArray(error.detail)) {
+            return error.detail.map(item => {
+                const field = item.loc[item.loc.length - 1];
+
+                if (field === "title") {
+                    return "Название не может быть пустым";
+                }
+
+                if (field === "url") {
+                    return "Введите корректный адрес сайта";
+                }
+
+                return "Проверьте правильность введённых данных";
+            }).join("\n");
+        }
+
+        if (typeof error.detail === "string") {
+            return error.detail;
+        }
+
+        if (typeof error.detail === "object") {
+            return JSON.stringify(error.detail);
+        }
+    }
+
+    return "Не удалось изменить закладку";
+}
+
+
 async function editBookmark(bookmark) {
     // Запрашиваем новые значения
     const url = prompt("Адрес сайта:", bookmark.url);
@@ -355,15 +386,44 @@ async function editBookmark(bookmark) {
 
     if (tags === null) return;
 
+    // Проверяем название
+    if (!title.trim()) {
+        alert("Ошибка: название не может быть пустым!");
+        return;
+    }
+
+    // Проверяем ссылку
+    if (!url.trim()) {
+        alert("Ошибка: введите адрес сайта!");
+        return;
+    }
+
+    try {
+        const parsedUrl = new URL(url.trim());
+
+        if (parsedUrl.protocol !== "http:" &&
+            parsedUrl.protocol !== "https:") {
+            throw new Error();
+        }
+
+    } catch {
+        alert(
+            "Ошибка: введите корректный адрес сайта.\n" +
+            "Например: https://example.com"
+        );
+        return;
+    }
+
     // Формируем объект с обновлёнными данными
     const updatedData = {
-        url: url,
-        title: title,
+        url: url.trim(),
+        title: title.trim(),
         description: description,
-        tags: tags
-            .split(",")
-            .map(tag => tag.trim())
-            .filter(tag => tag !== "")
+        tags: [...new Set(
+            tags.split(",")
+                .map(tag => tag.trim())
+                .filter(tag => tag !== "")
+        )]
     };
 
     try {
@@ -375,10 +435,12 @@ async function editBookmark(bookmark) {
             },
             body: JSON.stringify(updatedData)
         });
-
+        const result = await response.json();
+        // Проверяем результат запроса
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || "Не удалось изменить закладку");
+           
+
+            throw new Error(getErrorMessage(result));
         }
 
         // Обновляем список
@@ -422,7 +484,7 @@ reportButton.addEventListener("click", async function() {
         }
 
     } catch (error) {
-        reportResult.textContent = "Ошибка: " + error.message;
+        reportResult.textContent = "Сервис отчётов недоступен. Проверьте подключение или попробуйте позже.";
     }
 });
 

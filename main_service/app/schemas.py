@@ -15,7 +15,7 @@ class BookmarkCreate(BaseModel):
 # Схема для изменения закладки
 class BookmarkUpdate(BaseModel):
     url: HttpUrl | None = None
-    title: str | None = None
+    title: str | None = Field(default=None, min_length=1)
     description: str | None = None
     tags: list[str] | None = None
 
